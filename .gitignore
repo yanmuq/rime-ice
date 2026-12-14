@@ -17,6 +17,9 @@ others/script/scel2txt/scel/*
 cn_dicts/temp.txt
 
 *private*
+mixed_phrases.dict.yaml
+mixed_initials.txt
+__pycache__/
 
 rime_console
 rime_deployer

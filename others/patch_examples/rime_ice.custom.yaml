@@ -1,0 +1,16 @@
+# 合并到现有 patch 下。已有 packs 时把 mixed_phrases 加到列表中。
+patch:
+  translator/max_sentences: 5
+  translator/packs: [mixed_phrases]
+  translator/enable_word_completion: true
+  translator/sentence_cutoff_threshold: 0.65
+  translator/max_homophones: 2
+  engine/translators/+:
+    - table_translator@mixed_initials
+  mixed_initials:
+    dictionary: ""
+    user_dict: mixed_initials
+    db_class: stabledb
+    enable_completion: false
+    enable_sentence: false
+    initial_quality: 0.71

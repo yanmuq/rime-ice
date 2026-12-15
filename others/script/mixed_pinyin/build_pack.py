@@ -50,15 +50,18 @@ def count_spans(lines):
 
 
 def edge_support(weights, counts):
-    """统计不同长词提供的前后缀证据，同一个长词只计一次。"""
-    support = Counter()
-    if counts:
-        for word in weights:
-            for size in range(3, min(5, len(word) - 1) + 1):
-                for part in {word[:size], word[-size:]}:
-                    if counts[part[:2]] or counts[part[-2:]]:
-                        support[part] += 1
-    return support
+    """同一方向、同一相邻字的长词只提供一份证据。"""
+    if not counts:
+        return Counter()
+    contexts = defaultdict(set)
+    for word in weights:
+        for size in range(3, min(5, len(word) - 1) + 1):
+            prefix, suffix = word[:size], word[-size:]
+            if counts[prefix[:2]] or counts[prefix[-2:]]:
+                contexts[prefix].add((1, word[size]))
+            if suffix != prefix and (counts[suffix[:2]] or counts[suffix[-2:]]):
+                contexts[suffix].add((-1, word[-size - 1]))
+    return Counter({part: len(neighbors) for part, neighbors in contexts.items()})
 
 
 def build_entries(weights, counts, edges):
@@ -76,6 +79,13 @@ def build_entries(weights, counts, edges):
             entries[word] = weight
 
     for word in weights:
+        # 长词以人称领属结构起头，两个重叠的常用搭配支持在“的”后选字。
+        if len(word) > 3 and word[1] in PRONOUNS and word[2] == "的":
+            prefix = word[:3]
+            support = min(weights.get(prefix[:2], 0), weights.get(prefix[1:], 0))
+            if support >= 150000 and prefix not in weights:
+                promote(prefix, support // 50)
+
         # “没有 + 名词”也可能是“没有 + 动词”，须另有肯定搭配支持。
         if word.startswith("没有") and len(word) in (4, 5):
             short = word[1:]

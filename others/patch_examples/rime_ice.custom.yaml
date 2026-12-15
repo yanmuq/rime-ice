@@ -4,7 +4,7 @@ patch:
   translator/packs: [mixed_phrases]
   translator/enable_word_completion: true
   translator/sentence_cutoff_threshold: 0.65
-  translator/max_homophones: 2
+  translator/max_homophones: 3
   engine/translators/+:
     - table_translator@mixed_initials
   mixed_initials:

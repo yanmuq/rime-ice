@@ -32,6 +32,23 @@ class PackTest(unittest.TestCase):
         self.assertIn("他告诉你", entries)
         self.assertNotIn("他告诉她", entries)
 
+    def test_nested_words_do_not_multiply_edge_evidence(self):
+        weights = dict.fromkeys(["值得学习", "很值得学习", "十分值得学习",
+                                 "明天见面", "明天见面吧", "明天见面聊"], 100)
+        counts = count_spans(["学习语言", "学习书法", "明天出发", "明天开会"])
+        edges = edge_support(weights, counts)
+        self.assertEqual(edges["得学习"], 1)
+        self.assertEqual(edges["明天见"], 1)
+        self.assertNotIn("得学习", build_entries(weights, counts, edges))
+
+    def test_possessive_needs_a_longer_prefix_and_both_pairs(self):
+        weights = {"从他": 180000, "他的": 300000, "从他的角度": 100,
+                   "等他的消息": 100, "等他": 100, "替他": 180000}
+        entries = build_entries(weights, Counter(), Counter())
+        self.assertIn("从他的", entries)
+        self.assertNotIn("等他的", entries)
+        self.assertNotIn("替他的", entries)
+
     def test_truncated_prefix_requires_independent_usage(self):
         weights = {"明天": 80000}
         counts = count_spans(["安排明天的事", "安排明天出门", "安排明天见"])

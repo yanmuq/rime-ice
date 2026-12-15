@@ -2,6 +2,7 @@
 
 import argparse
 import hashlib
+import math
 import re
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -116,8 +117,19 @@ def build_entries(weights, counts, edges):
                 promote(word, min(45000, 3500 * support))
 
     for word, count in counts.items():
-        # 双字片段只提供搭配证据，避免在所有整句中抬高同码词。
-        if len(word) < 3 or len(set(word)) == 1 or word in bound_prefixes:
+        # 只增强公共词典中有基础频率且跨行复现的双字词。
+        # 以原词频为基准，对数增长并封顶，减轻高频话题对同码词的挤占。
+        if len(word) == 2:
+            prior = weights.get(word, 0)
+            if count >= 3 and prior >= 20000:
+                boost = min(30, 4 * math.log2(1 + count / 2))
+                promote(word, round(prior * (1 + boost)))
+            continue
+        if len(word) < 3 or len(set(word)) == 1:
+            continue
+        if count >= 2 and word in weights:
+            promote(word, max(20000, weights[word]) * (1 + min(60, 2 * count)))
+        if word in bound_prefixes:
             continue
         # 仅出现两次的库外片段须能拆成两个已有词。
         if count >= 2 and (

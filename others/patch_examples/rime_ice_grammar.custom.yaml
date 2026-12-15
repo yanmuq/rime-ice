@@ -1,0 +1,13 @@
+# 雾凇全拼可选的万象 LTS 组句参数。须先放入匹配的 .gram 文件。
+# 合并到 rime_ice.custom.yaml 的 patch 中，替换同名项，保留已有的词典与翻译器。
+patch:
+  translator/max_homophones: 6
+  translator/contextual_suggestions: false
+  grammar:
+    language: wanxiang-lts-zh-hans
+    collocation_max_length: 6
+    collocation_min_length: 2
+    collocation_penalty: -20
+    non_collocation_penalty: -16
+    weak_collocation_penalty: -100
+    rear_penalty: -19

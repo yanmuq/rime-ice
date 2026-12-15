@@ -15,6 +15,23 @@ class PackTest(unittest.TestCase):
         self.assertNotIn("门早", counts)
         self.assertNotIn("出门", build_entries({"出门": 5000}, counts, Counter()))
 
+    def test_personal_pair_requires_separate_lines_and_common_reading(self):
+        weights = {"晨跑": 40000, "公园": 80000}
+        counts = count_spans(["晨跑晨跑晨跑", "晨跑公园", "公园", "公园"])
+        entries = build_entries(weights, counts, Counter())
+        self.assertNotIn("晨跑", entries)
+        self.assertGreater(entries["公园"], weights["公园"])
+        self.assertNotIn("跑公", entries)
+
+    def test_personal_weights_keep_priors_and_are_bounded(self):
+        weights = {"今天": 60000, "明天": 30000, "星期天": 40000}
+        counts = Counter({word: 10000 for word in weights})
+        entries = build_entries(weights, counts, Counter())
+        self.assertEqual(entries["今天"], 2 * entries["明天"])
+        self.assertEqual(entries["明天"], 31 * weights["明天"])
+        self.assertEqual(entries["星期天"], 61 * weights["星期天"])
+        self.assertNotIn("星期天", build_entries(weights, Counter({"星期天": 1}), Counter()))
+
     def test_shared_edges_need_independent_support(self):
         weights = dict.fromkeys(["请关灯吧", "请关灯了", "记得请关灯", "开个窗开个窗"], 100)
         counts = count_spans(["请关门", "请关窗", "开个窗"])

@@ -1,10 +1,12 @@
 # 合并到现有 patch 下。已有 packs 时把 mixed_phrases 加到列表中。
 patch:
-  translator/max_sentences: 5
+  translator/max_sentences: 20
   translator/packs: [mixed_phrases]
   translator/enable_word_completion: true
   translator/sentence_cutoff_threshold: 0.65
-  translator/max_homophones: 3
+  translator/max_homophones: 4
+  # 需配套的 long_word_filter.lua。首项是单字时仍按原位置提升长词。
+  long_word_filter/phrase_idx: 11
   engine/translators/+:
     - table_translator@mixed_initials
   mixed_initials:

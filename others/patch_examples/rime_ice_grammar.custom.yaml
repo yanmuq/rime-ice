@@ -7,7 +7,7 @@ patch:
     language: wanxiang-lts-zh-hans
     collocation_max_length: 6
     collocation_min_length: 2
-    collocation_penalty: -20
-    non_collocation_penalty: -16
+    collocation_penalty: -23
+    non_collocation_penalty: -12
     weak_collocation_penalty: -100
-    rear_penalty: -19
+    rear_penalty: -18

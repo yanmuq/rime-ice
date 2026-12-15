@@ -11,6 +11,7 @@ function M.init(env)
     env.name_space = env.name_space:gsub("^*", "")
     M.count = config:get_int(env.name_space .. "/count") or 2
     M.idx = config:get_int(env.name_space .. "/idx") or 4
+    M.phrase_idx = config:get_int(env.name_space .. "/phrase_idx") or M.idx
 end
 
 function M.func(input)
@@ -18,14 +19,19 @@ function M.func(input)
     local firstWordLength = 0 -- 记录第一个候选词的长度，提前的候选词至少要比第一个候选词长
     local done = 0         -- 记录筛选了多少个词条(只提升 count 个词的权重)
     local i = 1
+    local idx = M.idx
     for cand in input:iter() do
         local leng = utf8.len(cand.text)
         -- 只以第一个候选项的长度作为参考
         if firstWordLength < 1 then
             firstWordLength = leng
+            -- 首项已是多字词时，可为同长度的整段候选留出更多位置。
+            if leng > 1 then
+                idx = M.phrase_idx
+            end
         end
-        -- 不处理 M.idx 之前的候选项
-        if i < M.idx then
+        -- 不处理插入位置之前的候选项
+        if i < idx then
             i = i + 1
             yield(cand)
         -- 长词直接 yield，其余的放到 l 里
